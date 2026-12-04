@@ -209,15 +209,15 @@
     ],
     "XMB/SAD/OUT/M10": [
         {"shot_min": 27620, "shot_max": 30473, "name": "XMB/SAD/OUT/M10"},
-        {"shot_min": 11708, "shot_max": 27619, "name": "XMB_SAD/OUT/M10"}
+        {"shot_min": 11708, "shot_max": 27619, "name": "XMB_SAD/OUT/M010"}
     ],
     "XMB/SAD/OUT/M11": [
         {"shot_min": 27620, "shot_max": 30473, "name": "XMB/SAD/OUT/M11"},
-        {"shot_min": 11708, "shot_max": 27619, "name": "XMB_SAD/OUT/M11"}
+        {"shot_min": 11708, "shot_max": 27619, "name": "XMB_SAD/OUT/M011"}
     ],
     "XMB/SAD/OUT/M12": [
         {"shot_min": 27620, "shot_max": 30473, "name": "XMB/SAD/OUT/M12"},
-        {"shot_min": 11708, "shot_max": 27619, "name": "XMB_SAD/OUT/M12"}
+        {"shot_min": 11708, "shot_max": 27619, "name": "XMB_SAD/OUT/M012"}
     ],
 
     "xmc/OMV/110": [

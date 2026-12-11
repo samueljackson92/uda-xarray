@@ -7,6 +7,7 @@ import pyuda
 import pytest
 import xarray as xr
 
+from uda_xarray.main import SignalType, UDABackendEntrypoint
 from uda_xarray.mappings import SignalMappings, SignalRange
 
 
@@ -286,6 +287,14 @@ def test_open_datatree_video(mocker):
     assert ds["data"].dims == ("time", "height", "width")
     assert "time" in ds.coords
     assert ds.sizes["time"] == 3
+
+
+def test_image_source_found_in_either_case():
+    """UDA lists source aliases in lower case, so RBA must still be found as rba."""
+    client = Mock()
+    client.list.return_value = [Mock(source_alias="rba", type="Image")]
+    backend = UDABackendEntrypoint()
+    assert backend._get_signal_type(client, "RBA", 30421) == SignalType.IMAGE
 
 
 @pytest.mark.live

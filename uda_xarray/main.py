@@ -162,9 +162,10 @@ class UDABackendEntrypoint(BackendEntrypoint):
         self, client: pyuda.Client, name: str, shot: int
     ) -> SignalType:
         sources = client.list(ListType.SOURCES, shot=shot)
-        source_types = {s.source_alias: s.type for s in sources}
+        # UDA lists every alias in lower case, and answers to either case.
+        source_types = {s.source_alias.lower(): s.type for s in sources}
 
-        if name in source_types and source_types[name] == "Image":
+        if source_types.get(name.lower()) == "Image":
             return SignalType.IMAGE
         return SignalType.SIGNAL
 

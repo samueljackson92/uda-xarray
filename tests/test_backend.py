@@ -546,7 +546,7 @@ def _signal_with_meta(meta):
     return signal
 
 
-def _open_signal(mocker, url, meta):
+def _open_signal(mocker, url, meta, **kwargs):
     """Open ``url`` against a mock client returning a signal with ``meta``."""
     client = Mock()
     client.get.return_value = _signal_with_meta(meta)
@@ -556,7 +556,7 @@ def _open_signal(mocker, url, meta):
         "uda_xarray.main.UDABackendEntrypoint._get_signal_type",
         return_value="Signal",
     )
-    return xr.open_dataset(url, engine="uda"), client
+    return xr.open_dataset(url, engine="uda", **kwargs), client
 
 
 def test_mast_signal_records_file_and_pass(mocker):
@@ -629,9 +629,11 @@ def test_server_reporting_no_file_or_pass_adds_no_attributes(mocker):
     assert set(ds["data"].attrs) == {"units", "uda_name"}
 
 
-def test_pass_in_url_is_requested(mocker):
-    """A pass after the shot number is sent to UDA as ``shot/pass``."""
-    ds, client = _open_signal(mocker, "uda://EFM_BVAC_VAL:24779/0", {"pass": 0})
+def test_pass_number_is_requested(mocker):
+    """A pass_number is sent to UDA after the shot, as ``shot/pass``."""
+    ds, client = _open_signal(
+        mocker, "uda://EFM_BVAC_VAL:24779", {"pass": 0}, pass_number=0
+    )
 
     client.get.assert_called_once_with("EFM_BVAC_VAL", "24779/0")
     assert ds["data"].attrs["uda_pass"] == 0
@@ -643,7 +645,7 @@ def test_another_pass_from_the_server_is_refused(mocker):
     with pytest.raises(
         RuntimeError, match="asked for pass 0, but the server returned pass 1"
     ):
-        _open_signal(mocker, "uda://EFM_BVAC_VAL:24779/0", {"pass": 1})
+        _open_signal(mocker, "uda://EFM_BVAC_VAL:24779", {"pass": 1}, pass_number=0)
 
 
 def test_no_pass_from_the_server_is_refused(mocker):
@@ -651,7 +653,7 @@ def test_no_pass_from_the_server_is_refused(mocker):
     with pytest.raises(
         RuntimeError, match="asked for pass 0, but the server returned no pass"
     ):
-        _open_signal(mocker, "uda://EFM_BVAC_VAL:24779/0", {})
+        _open_signal(mocker, "uda://EFM_BVAC_VAL:24779", {}, pass_number=0)
 
 
 def test_get_meta_is_put_back(mocker):
@@ -705,8 +707,8 @@ def test_pass_for_image_is_refused(mocker):
         return_value="Image",
     )
 
-    with pytest.raises(ValueError, match="a pass can only be given for signals"):
-        xr.open_dataset("uda://rba:30421/0", engine="uda")
+    with pytest.raises(ValueError, match="pass_number can only be given for signals"):
+        xr.open_dataset("uda://rba:30421", engine="uda", pass_number=0)
 
     client.get_images.assert_not_called()
 
@@ -715,7 +717,7 @@ def test_pass_for_image_is_refused(mocker):
 def test_real_mast_passes():
     """MAST shot 24779 has two passes of EFM_BVAC_VAL, both in the same file name."""
     latest = xr.open_dataset("uda://EFM_BVAC_VAL:24779", engine="uda")
-    first = xr.open_dataset("uda://EFM_BVAC_VAL:24779/0", engine="uda")
+    first = xr.open_dataset("uda://EFM_BVAC_VAL:24779", engine="uda", pass_number=0)
 
     assert latest["data"].attrs["uda_pass"] == 1
     assert first["data"].attrs["uda_pass"] == 0
@@ -726,7 +728,7 @@ def test_real_mast_passes():
 @pytest.mark.live
 def test_real_mastu_pass():
     """A MAST-U pass is reported with the path of that pass's file."""
-    ds = xr.open_dataset("uda:///AMC/PLASMA_CURRENT:49000/0", engine="uda")
+    ds = xr.open_dataset("uda:///AMC/PLASMA_CURRENT:49000", engine="uda", pass_number=0)
 
     assert ds["data"].attrs["uda_pass"] == 0
     assert ds["data"].attrs["uda_path"].endswith("/49000/Pass0/amc049000.nc")

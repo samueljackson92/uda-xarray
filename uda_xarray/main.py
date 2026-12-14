@@ -74,36 +74,35 @@ class UDABackendEntrypoint(BackendEntrypoint):
         *,
         drop_variables=None,
         frame_number: Optional[int] = None,  # noqa: F821
+        pass_number: Optional[int] = None,
         **kwargs,
     ) -> xr.Dataset:
-        """Open a UDA dataset given a signal name, shot number and, optionally, a pass.
+        """Open a UDA dataset given a signal name and shot number.
 
         Parameters
         ----------
         filename_or_obj : str
-            UDA dataset specified as uda://<signal_name>:<shot_number>, or
-            uda://<signal_name>:<shot_number>/<pass> to read a particular pass of a
-            signal. Without a pass, UDA serves the latest one.
+            UDA dataset specified as uda://<signal_name>:<shot_number>
         drop_variables : list, optional
             Variables to drop from the dataset (not used).
         frame_number : int, optional
             Frame number to extract from an image signal (if applicable).
+        pass_number : int, optional
+            Pass of a signal to read. Without one, UDA serves the latest pass. Not
+            supported for images.
         """
 
         if ":" not in filename_or_obj:
             raise ValueError(
-                "UDA dataset must be specified as "
-                "uda://<signal_name>:<shot_number>[/<pass>]"
+                "UDA dataset must be specified as uda://<signal_name>:<shot_number>"
             )
 
         if "uda://" not in filename_or_obj:
             raise ValueError("UDA dataset must start with the uda:// scheme")
 
-        name, shot_and_pass = filename_or_obj.rsplit(":", maxsplit=1)
+        name, shot = filename_or_obj.rsplit(":", maxsplit=1)
         name = name.replace("uda://", "")
-        shot, _, pass_number = shot_and_pass.partition("/")
         shot = int(shot)
-        pass_number = int(pass_number) if pass_number else None
 
         name = _MAPPINGS.resolve(name, shot) or name
 
@@ -112,7 +111,8 @@ class UDABackendEntrypoint(BackendEntrypoint):
 
         if signal_type == SignalType.IMAGE and pass_number is not None:
             raise ValueError(
-                f"{filename_or_obj}: a pass can only be given for signals, not images"
+                f"{filename_or_obj}: pass_number can only be given for signals, "
+                "not images"
             )
 
         try:
@@ -263,7 +263,12 @@ class UDABackendEntrypoint(BackendEntrypoint):
         """Open groups as a dictionary (not supported for UDA backend)."""
         raise NotImplementedError("UDA backend does not support opening groups")
 
-    open_dataset_parameters = ["filename_or_obj", "drop_variables", "frame_number"]
+    open_dataset_parameters = [
+        "filename_or_obj",
+        "drop_variables",
+        "frame_number",
+        "pass_number",
+    ]
     supports_groups = True
 
     def guess_can_open(self, filename_or_obj):

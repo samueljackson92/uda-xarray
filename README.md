@@ -49,14 +49,14 @@ signal_name = ds["data"].attrs["uda_name"]
 
 The URI format is: `uda://<signal_name>:<shot_number>`
 
-UDA serves the latest pass of a signal. To read a particular pass, add it after the shot number:
+UDA serves the latest pass of a signal. To read a particular pass, give `pass_number`:
 
 ```python
 # Pass 0 of an EFIT signal for MAST shot 24779
-ds = xr.open_dataset("uda://EFM_BVAC_VAL:24779/0", engine="uda")
+ds = xr.open_dataset("uda://EFM_BVAC_VAL:24779", engine="uda", pass_number=0)
 ```
 
-Each server's metadata catalogue decides what a pass means, so the server must report the pass it read. If it reports another pass, or none, opening the dataset fails. Images are read without a pass.
+Each server's metadata catalogue decides what a pass means, so the server must report the pass it read. If it reports another pass, or none, opening the dataset fails. Images are read without a pass, so giving `pass_number` for an image is an error.
 
 ## Data Structure
 
